@@ -65,7 +65,13 @@ async function main(): Promise<number> {
       if (projects.length) {
         const { loadProjectConfig, runProjectConfig } = await import('../core/projectConfig/index.js');
         const pc = loadProjectConfig(projects[0]!.path);
-        if (pc?.auto) await runProjectConfig(projects[0]!.path, pc, { emitMarker: true });
+        if (pc?.auto) {
+          let run = false;
+          if (process.stdin.isTTY && process.stdout.isTTY) {
+            run = await fastConfirm(`Run .scaff for ${projects[0]!.name}? [y/N] `);
+          }
+          if (run) await runProjectConfig(projects[0]!.path, pc, { emitMarker: true });
+        }
       }
     } catch {}
   }
@@ -113,6 +119,31 @@ async function dispatchCommand(command: string, rest: string[], configPath: stri
       return 1;
     }
   }
+}
+
+function fastConfirm(msg: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    process.stdout.write(msg);
+    const stdin = process.stdin;
+    const wasRaw = (stdin as unknown as { isRaw?: boolean }).isRaw;
+    try { (stdin as unknown as { setRawMode?: (v: boolean) => void }).setRawMode?.(true); } catch {}
+    stdin.resume();
+    const onData = (d: Buffer) => {
+      const c = d.toString().toLowerCase()[0];
+      cleanup();
+      process.stdout.write(c === 'y' ? 'y\n' : c === '\n' || c === '\r' ? '\n' : 'n\n');
+      resolve(c === 'y');
+    };
+    const onEnd = () => { cleanup(); resolve(false); };
+    function cleanup() {
+      stdin.off('data', onData);
+      stdin.off('end', onEnd);
+      try { (stdin as unknown as { setRawMode?: (v: boolean) => void }).setRawMode?.(!!wasRaw); } catch {}
+      stdin.pause();
+    }
+    stdin.once('data', onData);
+    stdin.once('end', onEnd);
+  });
 }
 
 /** One-time TTY prompt to install shell integration. */

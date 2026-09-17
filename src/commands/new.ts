@@ -12,7 +12,7 @@ function hasCmd(c: string): boolean {
   try { const r = _sp(process.platform === 'win32' ? 'where' : 'which', [c]); return r.status === 0; } catch { return false; }
 }
 
-const TEMPLATES = ['next', 'vite', 'bun', 'turbo', 't3'] as const;
+const TEMPLATES = ['next', 'vite', 'bun', 'turbo', 't3', 'astro', 'svelte', 'remix', 'express', 'expo', 'docusaurus', 'honox', 'tanstack', 'blank'] as const;
 type Template = (typeof TEMPLATES)[number];
 
 const BANNER = `
@@ -57,6 +57,24 @@ export async function runNew(configPath: string, args: ParsedArgs): Promise<numb
   const projectPath = path.join(zoneDir, name);
   if (fs.existsSync(projectPath)) { p.log.error(`"${projectPath}" already exists`); return 1; }
 
+  // blank / express are local (no external scaffolder)
+  if (template === 'blank') {
+    fs.mkdirSync(projectPath, { recursive: true });
+    p.log.success(`Created ${name} in zone "${zone}" ${projectPath}`);
+    p.outro(`cd ${projectPath}`);
+    return 0;
+  }
+  if (template === 'express') {
+    fs.mkdirSync(projectPath, { recursive: true });
+    p.log.info(`scaffolding express -> ${projectPath}`);
+    spawnSync('npm init -y', { cwd: projectPath, stdio: 'inherit', shell: true });
+    fs.writeFileSync(path.join(projectPath, '.gitignore'), 'node_modules/\n');
+    spawnSync('npm install express', { cwd: projectPath, stdio: 'inherit', shell: true });
+    p.log.success(`Created ${name} in zone "${zone}" ${projectPath}`);
+    p.outro(`cd ${projectPath}`);
+    return 0;
+  }
+
   const pm = detectPM(args);
   const cmd = buildCommand(template as Template, name, pm, passthrough, flag(args.options, 'yes'));
   p.log.info(`scaffolding ${template} -> ${projectPath}`);
@@ -78,7 +96,15 @@ function buildCommand(t: Template, name: string, pm: string, extra: string[], ye
   return [...dlx.split(' '), templatePkg(t), name];
 }
 function templatePkg(t: Template): string {
-  return { next: 'create-next-app@latest', vite: 'create-vite@latest', bun: 'create-vite@latest', turbo: 'create-turbo@latest', t3: 'create-t3-app@latest' }[t];
+  const m: Record<string, string> = {
+    next: 'create-next-app@latest', vite: 'create-vite@latest', bun: 'create-vite@latest',
+    turbo: 'create-turbo@latest', t3: 'create-t3-app@latest',
+    astro: 'create-astro@latest', svelte: 'create-svelte@latest', remix: 'create-remix@latest',
+    expo: 'create-expo-app@latest', docusaurus: 'create-docusaurus@latest',
+    honox: 'create-hono@latest', tanstack: '@tanstack/cli@latest create',
+    express: '', blank: '',
+  };
+  return m[t] ?? '';
 }
 function defaultFlags(t: Template): string[] {
   if (t === 'next') return ['--ts', '--eslint', '--tailwind', '--app', '--import-alias', '@/*'];
@@ -102,11 +128,20 @@ async function pickZone(config: ReturnType<typeof loadConfig>): Promise<string> 
 }
 async function pickTemplate(): Promise<string> {
   const v = await p.select({ message:'Select template', options:[
-    { value:'next', label:'next  — Next.js' },
-    { value:'vite', label:'vite  — Vite React-TS' },
-    { value:'bun', label:'bun   — Bun + Vite' },
-    { value:'turbo', label:'turbo — Turborepo' },
-    { value:'t3', label:'t3    — T3 Stack' },
+    { value:'next', label:'next       — Next.js' },
+    { value:'vite', label:'vite       — Vite React-TS' },
+    { value:'bun', label:'bun        — Bun + Vite' },
+    { value:'turbo', label:'turbo      — Turborepo' },
+    { value:'t3', label:'t3         — T3 Stack' },
+    { value:'astro', label:'astro      — Astro' },
+    { value:'svelte', label:'svelte     — SvelteKit' },
+    { value:'remix', label:'remix      — Remix' },
+    { value:'express', label:'express    — Node + Express API' },
+    { value:'expo', label:'expo       — Expo React Native' },
+    { value:'docusaurus', label:'docusaurus — Docusaurus docs' },
+    { value:'honox', label:'honox      — HonoX (Hono + Vite)' },
+    { value:'tanstack', label:'tanstack   — TanStack Start' },
+    { value:'blank', label:'blank      — Empty folder' },
   ]}) as string|symbol;
   if(p.isCancel(v)) throw new Error('cancel');
   return v as string;
