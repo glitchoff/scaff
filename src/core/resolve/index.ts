@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Config } from '../registry/types.js';
 import { parseAddress, type Address } from './address.js';
-import { namesMatch } from './match.js';
+import { fuzzyScore, namesMatch } from './match.js';
 
 /** A resolved project candidate. */
 export interface Project {
@@ -45,6 +45,7 @@ function resolveInZone(config: Config, addr: Address): Project[] {
     const hint = known.length ? ` known zones: ${known.join(', ')}` : ' no zones registered';
     throw new ResolveError(`unknown zone "${zone}".${hint}`);
   }
+  if (!addr.name) return [{ zone, name: zone, path: dirs as unknown as string }];
   return searchDirs(zone, dirs as unknown as string, addr.name);
 }
 
@@ -65,7 +66,20 @@ function searchDirs(zone: string, dirs: string|string[], name: string): Project[
       }
     }
   }
-  return matches;
+  if (matches.length) return matches;
+  // fuzzy fallback: substring / subsequence (e.g. myapi -> my-api)
+  const scored: Array<{ p: Project; s: number }> = [];
+  for (const dir of (Array.isArray(dirs)?dirs:[dirs] as string[])) {
+    if (!fs.existsSync(dir)) continue;
+    let entries: fs.Dirent[];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      if (!e.isDirectory() || e.name.startsWith('.')) continue;
+      const s = fuzzyScore(name, e.name);
+      if (s >= 0) scored.push({ p: { zone, name: e.name, path: path.join(dir, e.name) }, s });
+    }
+  }
+  return scored.sort((a,b)=>b.s-a.s).slice(0,5).map(x=>x.p);
 }
 
 /** Enumerate every project across zones (optional zone filter, dot-dir rule). */

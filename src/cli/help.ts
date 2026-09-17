@@ -7,6 +7,7 @@ export const HELP = `scaff — your projects, one word away  ${chalk.dim('v'+ver
 USAGE
   scaff <name>              open project in hot zone (cds)
   scaff <zone>:<name>       open project in specific zone
+  scaff <zone>:             jump to zone folder itself
   scaff :<name>             shorthand for hot:<name>
   scaff .                   add current dir as zone (prompts)
   scaff new [name]          scaffold new project (only without -)
@@ -24,6 +25,9 @@ COMMANDS
   -hot [name]               set hot (picker if no name)
   -list, list [query]       interactive list with [hot] label — cds into picked project
   -open [name]              open project (picker if no name, also cds)
+  -clone <url> [--zone <z>] clone repo into zone and jump
+  -stats [--json]           zone/project counts
+  -find, -f [query]         fuzzy find (also cds)
   -setup                    shell integration (auto on first use, manual here)
   -update [--check]         update to latest + migrate + setup shell
   -help, -h                 help

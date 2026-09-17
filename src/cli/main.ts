@@ -109,6 +109,13 @@ async function dispatchCommand(command: string, rest: string[], configPath: stri
     case '-hot': {
       const m = await import('../commands/zone.js'); return m.runZoneHotSet(configPath, args);
     }
+    case '-clone':
+    case '-c': {
+      const m = await import('../commands/clone.js'); return m.runClone(configPath, args);
+    }
+    case '-stats': {
+      const m = await import('../commands/stats.js'); return m.runStats(configPath, args);
+    }
     case '-update': {
       const m = await import('../core/update/index.js'); return m.runUpdate(flag(args.options, 'check'));
     }

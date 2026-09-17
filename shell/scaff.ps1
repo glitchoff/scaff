@@ -8,7 +8,7 @@ function scaff {
     $first = [string]$a[0]
 
     # Pass through: commands that must NOT cd or run anything (already handled by the CLI itself)
-    if ($first -in @('.','-list','-ls','-find','-f','-open','-add','-hot','-zone','-config','-setup','-update','-help','-version','-h','-v')) { & $shim @a; return }
+    if ($first -in @('.','-list','-ls','-open','-add','-hot','-zone','-config','-setup','-stats','-update','-help','-version','-h','-v')) { & $shim @a; return }
     if ($first -in @('config','new','list','ls','create','help','version')) { & $shim @a; return }
 
     # Capture stdout + stderr as plain strings. Native stderr arrives as ErrorRecord;
