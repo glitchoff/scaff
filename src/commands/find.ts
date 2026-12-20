@@ -1,5 +1,6 @@
+import * as path from 'node:path';
 import { loadConfig } from '../core/registry/store.js';
-import { listProjects } from '../core/resolve/index.js';
+import { listProjectsCached } from '../core/resolve/cache.js';
 import { fuzzyMatches, pickProject } from '../core/pick/index.js';
 import type { ParsedArgs } from '../cli/args.js';
 import { flag, opt } from '../cli/args.js';
@@ -9,7 +10,7 @@ export async function runFind(configPath: string, args: ParsedArgs): Promise<num
   const config = loadConfig(configPath);
   const zoneFilter = opt(args.options, 'zone');
   const includeDot = flag(args.options, 'all');
-  const all = listProjects(config, { zone: zoneFilter, includeDot });
+  const all = listProjectsCached(config, { zone: zoneFilter, includeDot }, path.dirname(configPath));
 
   const query = args.positionals[0];
   let matches = all;

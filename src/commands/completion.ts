@@ -1,6 +1,8 @@
 import { COMMANDS } from '../cli/help.js';
 import { loadConfig } from '../core/registry/store.js';
+import * as path from 'node:path';
 import { listProjects } from '../core/resolve/index.js';
+import { listProjectsCached } from '../core/resolve/cache.js';
 import type { Config } from '../core/registry/types.js';
 import type { ParsedArgs } from '../cli/args.js';
 
@@ -20,7 +22,7 @@ const FLAGS: Record<string, string[]> = {
 };
 
 /** Candidate names for one completion context. Empty on any missing config/zone. */
-export function completionNames(config: Config, kind: string, zone?: string): string[] {
+export function completionNames(config: Config, kind: string, zone?: string, configDir?: string): string[] {
   try {
     switch (kind) {
       case 'commands': return [...COMMANDS];
@@ -29,11 +31,13 @@ export function completionNames(config: Config, kind: string, zone?: string): st
       case 'flags': return FLAGS[zone ?? ''] ?? FLAGS['jump']!;
       case 'projects': {
         if (!config.hot) return [];
-        return listProjects(config, { zone: config.hot }).map((p) => p.name);
+        const projects = configDir ? listProjectsCached(config, { zone: config.hot }, configDir) : listProjects(config, { zone: config.hot });
+        return projects.map((p) => p.name);
       }
       case 'zone-projects': {
         if (!zone || !config.zones[zone]) return [];
-        return listProjects(config, { zone }).map((p) => p.name);
+        const projects = configDir ? listProjectsCached(config, { zone }, configDir) : listProjects(config, { zone });
+        return projects.map((p) => p.name);
       }
       case 'setup-targets': return ['bash', 'zsh', 'powershell', 'fish'];
       case 'open-with': return ['vscode', 'terminal', 'explorer'];
@@ -46,7 +50,7 @@ export function completionNames(config: Config, kind: string, zone?: string): st
 export async function runCompleteNames(configPath: string, args: ParsedArgs): Promise<number> {
   const [kind, zone] = args.positionals;
   if (!kind) return 1;
-  const names = completionNames(loadConfig(configPath), kind, zone);
+  const names = completionNames(loadConfig(configPath), kind, zone, path.dirname(configPath));
   if (names.length) console.log(names.join('\n'));
   return 0;
 }
