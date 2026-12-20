@@ -31,7 +31,7 @@ COMMANDS
   -doctor [--json]          check config, zones, shell integration, .scaff files
   -find, -f [query]         fuzzy find (also cds)
   -setup                    shell integration (auto on first use, manual here)
-  -completion <shell>       print shell completion script (bash|zsh|powershell)
+  -completion <shell>       print shell completion script (bash|zsh|powershell|fish)
   -update [--check]         update to latest + migrate + setup shell
   -help, -h                 help
   -version, -v              version

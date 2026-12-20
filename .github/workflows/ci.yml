@@ -69,6 +69,7 @@ jobs:
             'package/dist/main.js',
             'package/shell/scaff.ps1',
             'package/shell/scaff.sh',
+            'package/shell/scaff.fish',
           ];
           const missing = required.filter((f) => !entries.includes(f));
           if (missing.length) {

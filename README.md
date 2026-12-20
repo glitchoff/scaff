@@ -25,7 +25,7 @@ scaff new my-app            # scaffold new project (only command without -)
 - **Explicit** — `scaff <zone>:<name>` hits any zone.
 - **Interactive list** — `scaff -list [query]` picker with `[hot]` label via enquirer.
 - **Actually cds you** — shell wrappers mean `scaff <project>` changes *your* shell's directory.
-- **Cross-platform** — Windows, macOS, Linux. PowerShell, bash, zsh.
+- **Cross-platform** — Windows, macOS, Linux. PowerShell, bash, zsh, fish.
 
 ## Install
 
@@ -71,8 +71,12 @@ scaff -add                  # interactive add zone
 `scaff` ships wrappers:
 - `shell/scaff.ps1` — PowerShell
 - `shell/scaff.sh` — bash / zsh
+- `shell/scaff.fish` — fish
 
-Auto-setup on first use. Manual: `source shell/scaff.sh` or `. .\shell\scaff.ps1`.
+Auto-setup on first use (`scaff -setup` writes to your shell's profile —
+`.bashrc` / `.zshrc` / `~/.config/fish/config.fish` (honoring
+`XDG_CONFIG_HOME`) / PowerShell `$PROFILE`). Manual: `source shell/scaff.sh`,
+`source shell/scaff.fish`, or `. .\shell\scaff.ps1`.
 
 ### Shell completion
 
@@ -80,6 +84,7 @@ Auto-setup on first use. Manual: `source shell/scaff.sh` or `. .\shell\scaff.ps1
 scaff -completion bash   # add to ~/.bashrc: eval "$(scaff -completion bash)"
 scaff -completion zsh    # save to a file on $fpath as _scaff
 scaff -completion powershell  # add to $PROFILE: scaff -completion powershell | Out-String | Invoke-Expression
+scaff -completion fish       # save to ~/.config/fish/completions/scaff.fish
 ```
 
 Completes commands, `-zone` subcommands, zone names, `<zone>:` prefixes, and project names in the hot zone (via the hidden `scaff -complete <kind> [zone]` helper the scripts call).
@@ -98,7 +103,7 @@ Completes commands, `-zone` subcommands, zone names, `<zone>:` prefixes, and pro
 | `scaff -add [name] [dir]` | Add zone (interactive, shows hot switch) |
 | `scaff -hot [name]` | Set hot (picker if no name) |
 | `scaff -doctor [--json]` | Check config, zones, shell integration, `.scaff` files |
-| `scaff -completion <shell>` | Print completion script (`bash`\|`zsh`\|`powershell`) |
+| `scaff -completion <shell>` | Print completion script (`bash`\|`zsh`\|`powershell`\|`fish`) |
 | `scaff -help` / `-h` | Show help |
 | `scaff -version` / `-v` | Print version |
 

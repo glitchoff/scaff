@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { packageRoot } from '../../cli/locate.js';
 
-export type ShellName = 'powershell' | 'bash' | 'zsh';
+export type ShellName = 'powershell' | 'bash' | 'zsh' | 'fish';
 
 const SETUP_START = '# >>> scaff shell integration >>>';
 const SETUP_END = '# <<< scaff shell integration <<<';
@@ -17,6 +17,8 @@ const ALIAS_END = '# <<< scaff aliases <<<';
 
 export function detectShell(): ShellName {
   const shell = process.env['SHELL'] ?? '';
+  if (shell.includes('fish')) return 'fish';
+  if (process.env['FISH_VERSION']) return 'fish';
   if (shell.includes('zsh')) return 'zsh';
   if (shell.includes('bash')) return 'bash';
   if (process.platform === 'win32') return 'powershell';
@@ -26,13 +28,14 @@ export function detectShell(): ShellName {
 /** Absolute path to the shipped wrapper for the given shell. */
 export function wrapperPath(shell: ShellName): string {
   const base = packageRoot(import.meta.url);
-  return path.join(base, 'shell', shell === 'powershell' ? 'scaff.ps1' : 'scaff.sh');
+  return path.join(base, 'shell', shell === 'powershell' ? 'scaff.ps1' : shell === 'fish' ? 'scaff.fish' : 'scaff.sh');
 }
 
 /** Absolute path to the profile file for the given shell. */
 export function profilePath(shell: ShellName): string {
   if (shell === 'bash') return path.join(os.homedir(), '.bashrc');
   if (shell === 'zsh') return path.join(os.homedir(), '.zshrc');
+  if (shell === 'fish') return path.join(process.env['XDG_CONFIG_HOME'] ?? path.join(os.homedir(), '.config'), 'fish', 'config.fish');
   return powershellProfile();
 }
 
