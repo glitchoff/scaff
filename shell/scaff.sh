@@ -25,6 +25,10 @@ scaff() {
     fi
 
     if [ -n "$last" ] && [ -d "$last" ]; then
+      # remember where we came from (skip for jump-back)
+      if [ "$first" != "-" ] && [ "$first" != "-back" ]; then
+        command scaff -stack-push "$PWD" >/dev/null 2>&1
+      fi
       cd "$last" 2>/dev/null
       # show banner/log lines (everything except marker and the path line)
       printf '%s\n' "$out" | grep -v '__SCAFF_RUN__' | grep -vx "$last" >&2

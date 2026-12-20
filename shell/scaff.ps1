@@ -8,7 +8,7 @@ function scaff {
     $first = [string]$a[0]
 
     # Pass through: commands that must NOT cd or run anything (already handled by the CLI itself)
-    if ($first -in @('.','-list','-ls','-open','-add','-hot','-zone','-config','-setup','-stats','-update','-help','-version','-h','-v')) { & $shim @a; return }
+    if ($first -in @('.','-list','-ls','-open','-add','-hot','-zone','-config','-setup','-stats','-update','-help','-version','-h','-v','-stack-push')) { & $shim @a; return }
     if ($first -in @('config','new','list','ls','create','help','version')) { & $shim @a; return }
 
     # Capture stdout + stderr as plain strings. Native stderr arrives as ErrorRecord;
@@ -41,6 +41,10 @@ function scaff {
 
         if ($isDir -or ($t -match "^[A-Za-z]:\\")) {
             try {
+                # remember where we came from (skip for jump-back)
+                if ($first -ne '-' -and $first -ne '-back') {
+                    try { & $shim -stack-push (Get-Location).Path | Out-Null } catch {}
+                }
                 Set-Location -LiteralPath $t -ErrorAction SilentlyContinue
                 $pathLine = $t
                 # Show any banner/log lines the CLI emitted (stderr), hiding the path line itself.
