@@ -32,6 +32,10 @@ function scaff
     end
 
     if test -n "$last"; and test -d "$last"
+      # remember where we came from (skip for jump-back)
+      if test "$first" != "-"; and test "$first" != "-back"
+        command scaff -stack-push "$PWD" >/dev/null 2>&1
+      end
       cd "$last"
       for l in $out
         if test "$l" != "$last"; and not string match -q '*__SCAFF_RUN__*' -- "$l"

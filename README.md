@@ -125,6 +125,7 @@ Completions cover commands, `-zone` subcommands, zone names, `<zone>:` prefixes,
 | `scaff -open [name]` | Open a project (`--with vscode\|terminal\|explorer`) |
 | `scaff -clone <url>` | Clone a repo into a zone and jump to it |
 | `scaff -exec <project> -- <cmd>` | Run a command inside a project |
+| `scaff -` / `-back` | Jump back to the previous directory |
 | `scaff config [--run]` | Configure per-project `.scaff` auto-run |
 | `scaff -doctor [--json]` | Check config, zones, shell integration, `.scaff` files |
 | `scaff -stats [--json]` | Zone and project counts |

@@ -40,6 +40,11 @@ async function main(): Promise<number> {
     return runConfig(configPath, parseArgs(argv.slice(1)));
   }
 
+  if (first === '-' || first === '-back') {
+    const { runBack } = await import('../commands/back.js');
+    return runBack(configPath);
+  }
+
   if (first.startsWith('-')) return dispatchCommand(first, argv.slice(1), configPath);
 
   // --skip-config / --no-config to jump without running .scaff
@@ -131,6 +136,12 @@ async function dispatchCommand(command: string, rest: string[], configPath: stri
     }
     case '-exec': {
       const m = await import('../commands/exec.js'); return m.runExec(configPath, rest);
+    }
+    case '-back': {
+      const m = await import('../commands/back.js'); return m.runBack(configPath);
+    }
+    case '-stack-push': {
+      const m = await import('../commands/back.js'); return m.runStackPush(configPath, args);
     }
     case '-completion': {
       const m = await import('../commands/completion.js'); return m.runCompletion(args);
