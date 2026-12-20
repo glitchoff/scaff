@@ -44,6 +44,39 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Smoke-test shell wrappers (bash/fish)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n shell/scaff.sh
+          sudo apt-get update -y >/dev/null
+          sudo apt-get install -y fish >/dev/null
+          fish -n shell/scaff.fish
+
+          tmp="$(mktemp -d)"
+          proj="$tmp/myproj"
+          marker="$tmp/marker.txt"
+          mkdir -p "$proj" "$tmp/bin"
+          cat > "$tmp/bin/scaff" <<'STUB'
+          #!/usr/bin/env bash
+          echo "__SCAFF_RUN__echo ran > \"$SCAFF_MARKER\""
+          echo "$SCAFF_PROJ"
+          STUB
+          chmod +x "$tmp/bin/scaff"
+          export PATH="$tmp/bin:$PATH"
+          export SCAFF_PROJ="$proj"
+          export SCAFF_MARKER="$marker"
+
+          bash -c 'source shell/scaff.sh; scaff myproj; pwd > "$SCAFF_MARKER.pwd"'
+          grep -q "$proj" "$marker.pwd"
+          grep -q "ran" "$marker"
+
+          rm -f "$marker" "$marker.pwd"
+          fish -c 'source shell/scaff.fish; scaff myproj; pwd > "$SCAFF_MARKER.pwd"'
+          grep -q "$proj" "$marker.pwd"
+          grep -q "ran" "$marker"
+
       - name: Verify package contents
         shell: bash
         run: |
