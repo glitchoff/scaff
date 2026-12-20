@@ -2,7 +2,6 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import chalk from 'chalk';
 import { loadConfig, CURRENT_VERSION } from '../core/registry/store.js';
-import * as path from 'node:path';
 import { listProjectsCached } from '../core/resolve/cache.js';
 import { detectShell, hasSetupBlock, profilePath } from '../core/shells/index.js';
 import { flag, type ParsedArgs } from '../cli/args.js';
