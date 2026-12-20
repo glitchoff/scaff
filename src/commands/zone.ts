@@ -19,10 +19,12 @@ export async function runZone(configPath: string, args: ParsedArgs): Promise<num
     case 'primary':
     case 'hot':
       return zonePrimary(configPath, args);
+    case 'edit':
+      return zoneEdit(configPath, args);
     case 'info':
       return zoneInfo(configPath, args);
     default:
-      console.error('scaff: unknown -zone subcommand. Use: add | rm | ls | hot | info');
+      console.error('scaff: unknown -zone subcommand. Use: add | rm | ls | hot | edit | info');
       return 1;
   }
 }
@@ -181,6 +183,26 @@ function zonePrimary(configPath: string, args: ParsedArgs): number {
   config.hot = name;
   saveConfig(configPath, config);
   console.log(`✔ Hot zone set to "${name}".`);
+  return 0;
+}
+
+function zoneEdit(configPath: string, args: ParsedArgs): number {
+  const name = args.positionals[1];
+  const dirArg = args.positionals[2];
+  if (!name || !dirArg) {
+    console.error('scaff: usage: -zone edit <name> <newdir>');
+    return 1;
+  }
+  const config = loadConfig(configPath);
+  if (!config.zones[name]) { console.error(`scaff: zone "${name}" is not registered.`); return 1; }
+  const resolved = path.resolve(dirArg);
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+    console.error(`scaff: not a directory: ${resolved}`);
+    return 1;
+  }
+  config.zones[name] = resolved;
+  saveConfig(configPath, config);
+  console.log(`✔ Zone "${name}" updated -> ${resolved}${config.hot===name ? ' [hot]' : ''}`);
   return 0;
 }
 

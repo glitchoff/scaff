@@ -139,6 +139,7 @@ Completions cover commands, `-zone` subcommands, zone names, `<zone>:` prefixes,
 ```bash
 scaff -zone add <name> <dir>    # register a zone (first becomes hot)
 scaff -zone rm <name>           # remove a zone
+scaff -zone edit <name> <dir>   # relink a zone (keeps hot flag)
 scaff -zone ls                  # list zones (★ marks hot)
 scaff -zone hot <name>          # set the hot zone
 scaff -zone hot --clear         # clear the hot zone

@@ -25,7 +25,7 @@ export function completionNames(config: Config, kind: string, zone?: string): st
     switch (kind) {
       case 'commands': return [...COMMANDS];
       case 'zones': return Object.keys(config.zones).sort();
-      case 'zone-subcommands': return ['add', 'rm', 'ls', 'hot', 'info'];
+      case 'zone-subcommands': return ['add', 'rm', 'ls', 'hot', 'edit', 'info'];
       case 'flags': return FLAGS[zone ?? ''] ?? FLAGS['jump']!;
       case 'projects': {
         if (!config.hot) return [];
