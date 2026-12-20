@@ -4,7 +4,7 @@ import { listProjects } from '../core/resolve/index.js';
 import type { Config } from '../core/registry/types.js';
 import type { ParsedArgs } from '../cli/args.js';
 
-export type CompletionShell = 'bash' | 'zsh' | 'powershell';
+export type CompletionShell = 'bash' | 'zsh' | 'powershell' | 'fish';
 
 const FLAGS: Record<string, string[]> = {
   jump: ['--skip-config', '--no-config', '--no-auto'],
@@ -35,7 +35,7 @@ export function completionNames(config: Config, kind: string, zone?: string): st
         if (!zone || !config.zones[zone]) return [];
         return listProjects(config, { zone }).map((p) => p.name);
       }
-      case 'setup-targets': return ['bash', 'zsh', 'powershell'];
+      case 'setup-targets': return ['bash', 'zsh', 'powershell', 'fish'];
       case 'open-with': return ['vscode', 'terminal', 'explorer'];
       default: return [];
     }
@@ -54,13 +54,14 @@ export async function runCompleteNames(configPath: string, args: ParsedArgs): Pr
 export function generateCompletion(shell: CompletionShell): string {
   if (shell === 'bash') return bashScript();
   if (shell === 'zsh') return zshScript();
+  if (shell === 'fish') return fishScript();
   return powershellScript();
 }
 
 export async function runCompletion(args: ParsedArgs): Promise<number> {
   const shell = args.positionals[0];
-  if (shell !== 'bash' && shell !== 'zsh' && shell !== 'powershell') {
-    console.error('Usage: scaff -completion <bash|zsh|powershell>');
+  if (shell !== 'bash' && shell !== 'zsh' && shell !== 'powershell' && shell !== 'fish') {
+    console.error('Usage: scaff -completion <bash|zsh|powershell|fish>');
     return 1;
   }
   console.log(generateCompletion(shell));
@@ -144,6 +145,25 @@ _scaff() {
   compadd -a cands
 }
 _scaff "$@"
+`;
+}
+
+function fishScript(): string {
+  const dyn = (kind: string, extra = '') => `(command scaff -complete ${kind}${extra} 2>/dev/null)`;
+  return `# scaff fish completion — generate with: scaff -completion fish
+complete -c scaff -n '__fish_use_subcommand' -a '${dyn('commands')}'
+complete -c scaff-up -n '__fish_use_subcommand' -a '${dyn('commands')}'
+complete -c scaff -s h -l help -f -d 'Show help'
+complete -c scaff -n '__fish_seen_subcommand_from -zone; and __fish_seen_subcommand_from hot rm info' -a '${dyn('zones')}'
+complete -c scaff -n '__fish_seen_subcommand_from -zone; and not __fish_seen_subcommand_from add rm ls hot info' -a '${dyn('zone-subcommands')}'
+complete -c scaff -n '__fish_seen_subcommand_from -completion' -a '${dyn('setup-targets')}'
+complete -c scaff -n '__fish_seen_subcommand_from -open; and __fish_seen_argument --with' -a '${dyn('open-with')}'
+complete -c scaff -n '__fish_seen_subcommand_from -find -f' -l json -l first -l all -f
+complete -c scaff -n '__fish_seen_subcommand_from -find -f -clone -c' -l zone -r -a '${dyn('zones')}'
+complete -c scaff -n '__fish_seen_subcommand_from -update' -l check -f
+complete -c scaff -n '__fish_seen_subcommand_from -doctor -stats' -l json -f
+complete -c scaff -l skip-config -l no-config -l no-auto -f -d 'Jump without running .scaff auto config'
+complete -c scaff -n '__fish_use_subcommand' -a '${dyn('projects')}'
 `;
 }
 

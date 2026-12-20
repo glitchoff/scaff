@@ -25,7 +25,7 @@ afterEach(() => { fs.rmSync(tmp, { recursive: true, force: true }); });
 
 describe('completion', () => {
   it('generates a script per shell containing commands and helper calls', () => {
-    for (const shell of ['bash', 'zsh', 'powershell'] as const) {
+    for (const shell of ['bash', 'zsh', 'powershell', 'fish'] as const) {
       const script = generateCompletion(shell);
       expect(script).toContain('scaff -complete commands');
       expect(script).toContain('-zone');
@@ -34,6 +34,8 @@ describe('completion', () => {
     expect(generateCompletion('bash')).toContain('complete -F _scaff');
     expect(generateCompletion('zsh')).toContain('#compdef scaff');
     expect(generateCompletion('powershell')).toContain('Register-ArgumentCompleter');
+    expect(generateCompletion('fish')).toContain('complete -c scaff');
+    expect(generateCompletion('fish')).toContain('scaff -complete zones');
   });
 
   it('command list matches the dispatch table', () => {

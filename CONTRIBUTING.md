@@ -44,7 +44,7 @@ src/
   core/        registry (config store), resolve (address + matching),
                pick, launch, projectConfig (.scaff), shells, update
   __tests__/   vitest suites (store, resolve, pick, args, cli, doctor, completion)
-shell/         scaff.ps1 / scaff.sh — the wrappers that make the jump cd you
+shell/         scaff.ps1 / scaff.sh / scaff.fish — wrappers that make the jump cd you
 ```
 
 Key invariants — please don't break these:
@@ -53,7 +53,7 @@ Key invariants — please don't break these:
    line and errors/logs elsewhere; the shell wrapper finds the last line
    that is an existing directory and `cd`s into it. Auto-run commands are
    handed back via a `__SCAFF_RUN__<command>` marker line. If you change
-   this protocol, change `shell/scaff.ps1` and `shell/scaff.sh` in the same
+   this protocol, change `shell/scaff.ps1`, `shell/scaff.sh`, and `shell/scaff.fish` in the same
    PR, on all shells.
 2. **The filesystem is the index.** Projects are discovered by scanning zone
    directories live (`src/core/resolve/`), not from a maintained database.
@@ -89,7 +89,7 @@ pnpm build
 
 CI (`.github/workflows/ci.yml`) runs typecheck + tests + build on Ubuntu,
 Windows, and macOS, and verifies the packed tarball contains
-`dist/main.js` and both shell wrappers. All three must pass.
+`dist/main.js` and all three shell wrappers. All must pass.
 
 In the PR description: what changed, why, how you tested it, and
 `Fixes #<issue>` if it closes an issue.

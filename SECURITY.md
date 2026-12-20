@@ -41,7 +41,8 @@ escapes them is a vulnerability:
   without eyeballing it first — and report any path where auto-run executes
   *without* the interactive confirmation.
 - **Shell profiles.** `scaff -setup` and `scaff -alias` append fenced blocks
-  to your shell profile (`.bashrc`, `.zshrc`, or PowerShell `$PROFILE`).
+  to your shell profile (`.bashrc`, `.zshrc`, `~/.config/fish/config.fish`,
+  or PowerShell `$PROFILE`).
   Anything that writes outside those fenced blocks, or follows a profile
   path supplied by untrusted input, is a problem — report it.
 - **Config file.** Zone directories come from the scaff config file
