@@ -134,6 +134,12 @@ async function dispatchCommand(command: string, rest: string[], configPath: stri
     case '-doctor': {
       const m = await import('../commands/doctor.js'); return m.runDoctor(configPath, args);
     }
+    case '-export': {
+      const m = await import('../commands/sync.js'); return m.runExport(configPath, args);
+    }
+    case '-import': {
+      const m = await import('../commands/sync.js'); return m.runImport(configPath, args);
+    }
     case '-exec': {
       const m = await import('../commands/exec.js'); return m.runExec(configPath, rest);
     }
