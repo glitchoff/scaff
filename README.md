@@ -128,6 +128,8 @@ Completions cover commands, `-zone` subcommands, zone names, `<zone>:` prefixes,
 | `scaff -` / `-back` | Jump back to the previous directory |
 | `scaff config [--run]` | Configure per-project `.scaff` auto-run |
 | `scaff -doctor [--json]` | Check config, zones, shell integration, `.scaff` files |
+| `scaff -export [--file <path>]` | Export zones/hot config as JSON |
+| `scaff -import <file\|-> [--merge]` | Import config (merge or replace) |
 | `scaff -stats [--json]` | Zone and project counts |
 | `scaff -completion <shell>` | Print a completion script (`bash`/`zsh`/`fish`/`powershell`) |
 | `scaff -setup` | Install shell integration |
