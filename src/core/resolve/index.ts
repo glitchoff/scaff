@@ -51,34 +51,21 @@ function resolveInZone(config: Config, addr: Address): Project[] {
 
 function searchDirs(zone: string, dirs: string|string[], name: string): Project[] {
   const matches: Project[] = [];
+  const scored: Array<{ p: Project; s: number }> = [];
   for (const dir of (Array.isArray(dirs)?dirs:[dirs] as string[])) {
-    if (!fs.existsSync(dir)) continue;
     let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      continue;
-    }
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       if (namesMatch(entry.name, name)) {
         matches.push({ zone, name: entry.name, path: path.join(dir, entry.name) });
+      } else if (!entry.name.startsWith('.')) {
+        const s = fuzzyScore(name, entry.name);
+        if (s >= 0) scored.push({ p: { zone, name: entry.name, path: path.join(dir, entry.name) }, s });
       }
     }
   }
   if (matches.length) return matches;
-  // fuzzy fallback: substring / subsequence (e.g. myapi -> my-api)
-  const scored: Array<{ p: Project; s: number }> = [];
-  for (const dir of (Array.isArray(dirs)?dirs:[dirs] as string[])) {
-    if (!fs.existsSync(dir)) continue;
-    let entries: fs.Dirent[];
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
-    for (const e of entries) {
-      if (!e.isDirectory() || e.name.startsWith('.')) continue;
-      const s = fuzzyScore(name, e.name);
-      if (s >= 0) scored.push({ p: { zone, name: e.name, path: path.join(dir, e.name) }, s });
-    }
-  }
   return scored.sort((a,b)=>b.s-a.s).slice(0,5).map(x=>x.p);
 }
 
@@ -93,13 +80,8 @@ export function listProjects(
     const dirs = config.zones[zone] as unknown as string|string[];
     if (!dirs) continue;
     for (const dir of (Array.isArray(dirs)?dirs:[dirs] as string[])) {
-      if (!fs.existsSync(dir)) continue;
       let entries: fs.Dirent[];
-      try {
-        entries = fs.readdirSync(dir, { withFileTypes: true });
-      } catch {
-        continue;
-      }
+      try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
         if (!opts.includeDot && entry.name.startsWith('.')) continue;
