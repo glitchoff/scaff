@@ -42,40 +42,50 @@ async function main(): Promise<number> {
 
   if (first.startsWith('-')) return dispatchCommand(first, argv.slice(1), configPath);
 
-  // :name shorthand -> hot:name (needs config)
-  let token = first;
-  if (token.startsWith(':')) {
-    const { loadConfig } = await import('../core/registry/store.js');
-    const cfg = loadConfig(configPath);
-    if (!cfg.hot) { console.error('scaff: no hot zone set. Use scaff -zone add <name> <dir>'); return 1; }
-    token = `${cfg.hot}:${token.slice(1)}`;
-  }
   // --skip-config / --no-config to jump without running .scaff
   const skipConfig = argv.includes('--skip-config') || argv.includes('--no-config') || argv.includes('--no-auto');
-  const bareToken = skipConfig ? token.split(' ')[0] : token; // token is first arg only anyway
+  const raw = skipConfig ? first : first; // first arg only
+  const { loadConfig } = await import('../core/registry/store.js');
+  const config = loadConfig(configPath);
 
-  const { runBare } = await import('../commands/path.js');
-  const code = await runBare(configPath, bareToken);
-  if (code === 0 && !skipConfig) {
-    try {
-      const { resolveToken } = await import('../core/resolve/index.js');
-      const { loadConfig } = await import('../core/registry/store.js');
-      const cfg = loadConfig(configPath);
-      const projects = resolveToken(cfg, bareToken);
-      if (projects.length) {
+  // :name shorthand -> hot:name
+  let token = raw;
+  if (token.startsWith(':')) {
+    if (!config.hot) { console.error('scaff: no hot zone set. Use scaff -zone add <name> <dir>'); return 1; }
+    token = `${config.hot}:${token.slice(1)}`;
+  }
+
+  try {
+    const { resolveToken, ResolveError } = await import('../core/resolve/index.js');
+    const { pickProject } = await import('../core/pick/index.js');
+    const matches = resolveToken(config, token);
+    if (matches.length === 0) {
+      const addr = token.split(':');
+      if (addr.length === 2) throw new ResolveError(`no project "${addr[1]}" in zone "${addr[0]}".`);
+      const hot = config.hot ? ` in hot zone "${config.hot}"` : '';
+      throw new ResolveError(`project "${token}" not found${hot}. Try \`scaff -find\`, \`scaff -list\`, or \`scaff <zone>:<token>\`.`);
+    }
+    const project = await pickProject(matches, token, { first: false });
+    console.log(project.path);
+
+    if (!skipConfig) {
+      try {
         const { loadProjectConfig, runProjectConfig } = await import('../core/projectConfig/index.js');
-        const pc = loadProjectConfig(projects[0]!.path);
+        const pc = loadProjectConfig(project.path);
         if (pc?.auto) {
           let run = false;
           if (process.stdin.isTTY && process.stdout.isTTY) {
-            run = await fastConfirm(`Run .scaff for ${projects[0]!.name}? [y/N] `);
+            run = await fastConfirm(`Run .scaff for ${project.name}? [y/N] `);
           }
-          if (run) await runProjectConfig(projects[0]!.path, pc, { emitMarker: true });
+          if (run) await runProjectConfig(project.path, pc, { emitMarker: true });
         }
-      }
-    } catch {}
+      } catch {}
+    }
+    return 0;
+  } catch (err) {
+    console.error(`scaff: ${(err as Error).message}`);
+    return 1;
   }
-  return code;
 }
 
 /** Dispatches dashed commands (-zone, -update, etc.) to their handlers. */
