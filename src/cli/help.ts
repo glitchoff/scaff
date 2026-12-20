@@ -19,6 +19,7 @@ COMMANDS
   -add [name] [dir]         add zone (interactive, shows hot switch)
   -zone add <name> <dir>    add zone (single dir, first auto hot)
   -zone rm <name>           remove zone
+  -zone edit <name> <dir>   relink zone to a new directory
   -zone ls                  list zones (★ [hot])
   -zone hot <name>          set hot zone
   -zone hot --clear         clear hot zone
