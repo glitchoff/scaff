@@ -27,6 +27,7 @@ COMMANDS
   -open [name]              open project (picker if no name, also cds)
   -clone <url> [--zone <z>] clone repo into zone and jump
   -stats [--json]           zone/project counts
+  -doctor [--json]          check config, zones, shell integration, .scaff files
   -find, -f [query]         fuzzy find (also cds)
   -setup                    shell integration (auto on first use, manual here)
   -update [--check]         update to latest + migrate + setup shell
