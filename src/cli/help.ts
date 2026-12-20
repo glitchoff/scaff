@@ -2,6 +2,7 @@ import chalk from 'chalk';
 import { readPackage } from './locate.js';
 const PKG = readPackage(import.meta.url) as { version: string };
 export function version(): string { return PKG.version; }
+export const COMMANDS = ['-add', '-zone', '-ls', '-hot', '-list', 'list', 'ls', '-open', '-clone', '-c', '-stats', '-doctor', '-find', '-f', '-setup', '-update', '-alias', '-completion', '-complete', '-help', '-h', '-version', '-v', 'new', 'create', 'config', '-config', '.'] as const;
 export const HELP = `scaff — your projects, one word away  ${chalk.dim('v'+version())}
 
 USAGE
@@ -30,6 +31,7 @@ COMMANDS
   -doctor [--json]          check config, zones, shell integration, .scaff files
   -find, -f [query]         fuzzy find (also cds)
   -setup                    shell integration (auto on first use, manual here)
+  -completion <shell>       print shell completion script (bash|zsh|powershell)
   -update [--check]         update to latest + migrate + setup shell
   -help, -h                 help
   -version, -v              version

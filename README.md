@@ -74,6 +74,16 @@ scaff -add                  # interactive add zone
 
 Auto-setup on first use. Manual: `source shell/scaff.sh` or `. .\shell\scaff.ps1`.
 
+### Shell completion
+
+```bash
+scaff -completion bash   # add to ~/.bashrc: eval "$(scaff -completion bash)"
+scaff -completion zsh    # save to a file on $fpath as _scaff
+scaff -completion powershell  # add to $PROFILE: scaff -completion powershell | Out-String | Invoke-Expression
+```
+
+Completes commands, `-zone` subcommands, zone names, `<zone>:` prefixes, and project names in the hot zone (via the hidden `scaff -complete <kind> [zone]` helper the scripts call).
+
 ## Commands
 
 | Command | What it does |
@@ -87,6 +97,8 @@ Auto-setup on first use. Manual: `source shell/scaff.sh` or `. .\shell\scaff.ps1
 | `scaff -open [name]` | Open project (prompts if no name, also cds) |
 | `scaff -add [name] [dir]` | Add zone (interactive, shows hot switch) |
 | `scaff -hot [name]` | Set hot (picker if no name) |
+| `scaff -doctor [--json]` | Check config, zones, shell integration, `.scaff` files |
+| `scaff -completion <shell>` | Print completion script (`bash`\|`zsh`\|`powershell`) |
 | `scaff -help` / `-h` | Show help |
 | `scaff -version` / `-v` | Print version |
 
