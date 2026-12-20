@@ -2,7 +2,7 @@ import chalk from 'chalk';
 import { readPackage } from './locate.js';
 const PKG = readPackage(import.meta.url) as { version: string };
 export function version(): string { return PKG.version; }
-export const COMMANDS = ['-add', '-zone', '-ls', '-hot', '-list', 'list', 'ls', '-open', '-clone', '-c', '-stats', '-doctor', '-find', '-f', '-setup', '-update', '-alias', '-completion', '-complete', '-help', '-h', '-version', '-v', 'new', 'create', 'config', '-config', '.'] as const;
+export const COMMANDS = ['-add', '-zone', '-ls', '-hot', '-list', 'list', 'ls', '-open', '-clone', '-c', '-stats', '-doctor', '-exec', '-find', '-f', '-setup', '-update', '-alias', '-completion', '-complete', '-help', '-h', '-version', '-v', 'new', 'create', 'config', '-config', '.'] as const;
 export const HELP = `scaff — your projects, one word away  ${chalk.dim('v'+version())}
 
 USAGE
@@ -27,6 +27,7 @@ COMMANDS
   -list, list [query]       interactive list with [hot] label — cds into picked project
   -open [name]              open project (picker if no name, also cds)
   -clone <url> [--zone <z>] clone repo into zone and jump
+  -exec <project> -- <cmd>  run command inside a project
   -stats [--json]           zone/project counts
   -doctor [--json]          check config, zones, shell integration, .scaff files
   -find, -f [query]         fuzzy find (also cds)
