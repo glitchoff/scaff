@@ -129,6 +129,9 @@ async function dispatchCommand(command: string, rest: string[], configPath: stri
     case '-doctor': {
       const m = await import('../commands/doctor.js'); return m.runDoctor(configPath, args);
     }
+    case '-exec': {
+      const m = await import('../commands/exec.js'); return m.runExec(configPath, rest);
+    }
     case '-completion': {
       const m = await import('../commands/completion.js'); return m.runCompletion(args);
     }
