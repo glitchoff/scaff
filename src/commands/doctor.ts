@@ -2,7 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import chalk from 'chalk';
 import { loadConfig, CURRENT_VERSION } from '../core/registry/store.js';
-import { listProjects } from '../core/resolve/index.js';
+import * as path from 'node:path';
+import { listProjectsCached } from '../core/resolve/cache.js';
 import { detectShell, hasSetupBlock, profilePath } from '../core/shells/index.js';
 import { flag, type ParsedArgs } from '../cli/args.js';
 
@@ -70,7 +71,7 @@ export function collectChecks(configPath: string, shellInstalled?: boolean): Doc
     : { name: 'shell-integration', status: 'warn', detail: `${shell} profile ${profile} does not source the scaff wrapper — jumps will not cd your shell`, hint: '`scaff -setup`' });
 
   const bad: string[] = [];
-  for (const p of listProjects(config, {})) {
+  for (const p of listProjectsCached(config, {}, path.dirname(configPath))) {
     const f = path.join(p.path, '.scaff');
     if (!fs.existsSync(f)) continue;
     try {

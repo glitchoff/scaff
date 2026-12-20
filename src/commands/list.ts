@@ -1,5 +1,6 @@
+import * as path from 'node:path';
 import { loadConfig } from '../core/registry/store.js';
-import { listProjects } from '../core/resolve/index.js';
+import { listProjectsCached } from '../core/resolve/cache.js';
 import type { ParsedArgs } from '../cli/args.js';
 import chalk from 'chalk';
 import Enquirer from 'enquirer';
@@ -7,7 +8,7 @@ import Enquirer from 'enquirer';
 export async function runList(configPath: string, args: ParsedArgs): Promise<number> {
   const config = loadConfig(configPath);
   const query = args.positionals[0];
-  let projects = listProjects(config, {});
+  let projects = listProjectsCached(config, {}, path.dirname(configPath));
   if (query) projects = projects.filter(p=>p.name.toLowerCase().includes(query.toLowerCase()));
   if (projects.length===0){ console.log('No projects. Use scaff . or scaff -zone add'); return 0; }
   if (!process.stdout.isTTY) {
